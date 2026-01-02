@@ -41,37 +41,31 @@ export const typography = {
   h1: {
     fontSize: fontSizes['3xl'],
     fontWeight: fontWeights.bold,
-    lineHeight: lineHeights.tight,
     letterSpacing: letterSpacing.tight,
   },
   h2: {
     fontSize: fontSizes['2xl'],
     fontWeight: fontWeights.bold,
-    lineHeight: lineHeights.tight,
     letterSpacing: letterSpacing.normal,
   },
   h3: {
     fontSize: fontSizes.xl,
     fontWeight: fontWeights.semibold,
-    lineHeight: lineHeights.normal,
     letterSpacing: letterSpacing.normal,
   },
   body: {
     fontSize: fontSizes.base,
     fontWeight: fontWeights.regular,
-    lineHeight: lineHeights.normal,
     letterSpacing: letterSpacing.normal,
   },
   caption: {
     fontSize: fontSizes.sm,
     fontWeight: fontWeights.regular,
-    lineHeight: lineHeights.normal,
     letterSpacing: letterSpacing.normal,
   },
   small: {
     fontSize: fontSizes.xs,
     fontWeight: fontWeights.regular,
-    lineHeight: lineHeights.normal,
     letterSpacing: letterSpacing.normal,
   },
 } as const;

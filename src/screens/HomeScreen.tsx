@@ -1,5 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Container } from '../components/common/Container';
 import { Logo } from '../components/common/Logo';
 import { FeatureButton } from '../components/common/FeatureButton';
@@ -7,6 +9,12 @@ import { Text } from '../components/common/Text';
 import { colors } from '../theme/colors';
 import { spacingValues } from '../theme/spacing';
 import { useResponsive } from '../hooks/useResponsive';
+import type { RootStackParamList } from '../types/navigation.types';
+
+type HomeScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Home'
+>;
 
 // Definir las funcionalidades principales
 const features = [
@@ -48,11 +56,40 @@ const features = [
 ];
 
 export const HomeScreen: React.FC = () => {
+  const navigation = useNavigation<HomeScreenNavigationProp>();
   const { isWeb, isTablet } = useResponsive();
 
   const handleFeaturePress = (featureId: string) => {
-    // TODO: Navegar a la pantalla correspondiente
-    console.log(`Navegar a: ${featureId}`);
+    switch (featureId) {
+      case 'inventory':
+        navigation.navigate('ThreadList');
+        break;
+      case 'product-specs':
+        navigation.navigate('ProductSpecList');
+        break;
+      case 'production-orders':
+        // TODO: Navegar a Órdenes de Producción cuando esté implementado
+        console.log('Órdenes de Producción - Por implementar');
+        break;
+      case 'machines':
+        // TODO: Navegar a Maquinaria cuando esté implementado
+        console.log('Maquinaria - Por implementar');
+        break;
+      case 'suppliers':
+        // TODO: Navegar a Proveedores cuando esté implementado
+        console.log('Proveedores - Por implementar');
+        break;
+      case 'finished-socks':
+        // TODO: Navegar a Medias Terminadas cuando esté implementado
+        console.log('Medias Terminadas - Por implementar');
+        break;
+      case 'packaging':
+        // TODO: Navegar a Empaques cuando esté implementado
+        console.log('Empaques - Por implementar');
+        break;
+      default:
+        console.log(`Funcionalidad no implementada: ${featureId}`);
+    }
   };
 
   return (
@@ -111,8 +148,6 @@ const styles = StyleSheet.create({
   title: {
     textAlign: 'center',
     color: colors.primary.blue,
-    marginBottom: spacingValues.md,
-    padding: spacingValues.lg,
   },
   subtitle: {
     textAlign: 'center',

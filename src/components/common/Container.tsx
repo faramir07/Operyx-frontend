@@ -28,7 +28,7 @@ export const Container: React.FC<ContainerProps> = ({
   backgroundColor = colors.background.primary,
   safeArea = false,
 }) => {
-  const { isWeb, isMobile, isTablet, isDesktop, isWide } = useResponsive();
+  const { isWeb, isTablet, isDesktop, isWide } = useResponsive();
 
   // Determinar max-width si no se especifica
   let containerMaxWidth: number | undefined = maxWidth;

@@ -14,9 +14,13 @@ import { combineReducers } from '@reduxjs/toolkit';
 
 // Importar reducers aquí cuando los crees
 // import authReducer from '../slice/auth.slice';
+import { threadsReducer } from '../slice/threads';
+import { productSpecsReducer } from '../slice/product-specs';
 
 const rootReducer = combineReducers({
   // auth: authReducer,
+  threads: threadsReducer,
+  productSpecs: productSpecsReducer,
   // Agregar más reducers aquí
 });
 

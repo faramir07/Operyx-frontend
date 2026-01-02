@@ -34,7 +34,11 @@ export const FeatureButton: React.FC<FeatureButtonProps> = ({
       activeOpacity={0.7}
       style={[styles.button, style]}
     >
-      <Card padding={spacingValues.md} style={styles.card} shadow="lg">
+      <Card
+        padding={isMobile ? spacingValues.lg : spacingValues['2xl']}
+        style={styles.card}
+        shadow="lg"
+      >
         {icon && <View style={styles.iconContainer}>{icon}</View>}
         <Text variant="h3" style={styles.title}>
           {title}
@@ -51,12 +55,16 @@ export const FeatureButton: React.FC<FeatureButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    marginBottom: 0,
+    margin: 1,
   },
   card: {
     alignItems: 'center',
-    minHeight: 125,
+    width: 'auto',
+    height: 110,
+    margin: 5,
+    alignContent: 'center',
     justifyContent: 'center',
+    padding: 2,
   },
   iconContainer: {
     marginBottom: spacingValues.sm,
@@ -65,13 +73,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     textTransform: 'uppercase',
     color: colors.primary.blue,
-    marginBottom: spacingValues.sm,
-    padding: spacingValues.md,
-    width: '100%',
+    marginBottom: spacingValues.xs,
   },
   description: {
     textAlign: 'center',
     color: colors.text.secondary,
-    paddingHorizontal: spacingValues.md,
   },
 });
