@@ -53,7 +53,11 @@ export const Select: React.FC<SelectProps> = ({
     borderColor: error ? colors.status.error : colors.gray.light,
     borderRadius: 8,
     backgroundColor: colors.base.white,
+    paddingHorizontal: spacingValues.md,
+    paddingVertical: spacingValues.sm,
+    minHeight: 44,
     overflow: 'hidden',
+    ...(error ? { borderColor: colors.status.error } : {}),
   };
 
   return (
@@ -66,6 +70,7 @@ export const Select: React.FC<SelectProps> = ({
           enabled={enabled}
           style={styles.picker}
           mode="dropdown"
+          itemStyle={Platform.OS === 'ios' ? styles.pickerItem : undefined}
         >
           {placeholder && (
             <Picker.Item label={placeholder} value="" enabled={false} />
@@ -97,13 +102,22 @@ const styles = StyleSheet.create({
   picker: {
     ...typography.body,
     color: colors.text.primary,
+    flex: 1,
     ...(Platform.OS === 'android' && {
       height: 44,
+    }),
+    ...(Platform.OS === 'web' && {
+      height: '100%',
+      width: '100%',
     }),
   },
   error: {
     ...typography.small,
     color: colors.status.error,
     marginTop: spacingValues.xs,
+  },
+  pickerItem: {
+    ...typography.body,
+    color: colors.text.primary,
   },
 });

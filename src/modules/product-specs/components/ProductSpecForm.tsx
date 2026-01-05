@@ -9,11 +9,12 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Input, Button, Select } from '../../../components/common';
+import { Input, Button, Select, Text } from '../../../components/common';
 import type { CreateProductSpecDto } from '../types';
 import { Size } from '../types';
 import { useThreads } from '../../threads/hooks';
 import { spacingValues } from '../../../theme/spacing';
+import { flattenStyle } from '../../../utils/styleHelpers';
 
 /**
  * Función para crear el esquema de validación
@@ -210,6 +211,7 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
   const elasticPercentageValue = watch('elasticThreadPercentage');
   const lycraPercentageValue = watch('lycraThreadPercentage');
   const basePercentageValue = watch('baseThreadPercentage');
+  const estimatedTimeValue = watch('estimatedTime');
 
   const [weightText, setWeightText] = useState(weightValue?.toString() || '');
   const [elasticPercentageText, setElasticPercentageText] = useState(
@@ -221,6 +223,38 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
   const [basePercentageText, setBasePercentageText] = useState(
     basePercentageValue?.toString() || '',
   );
+
+  // Estados para tiempo estimado (minutos y segundos)
+  const initialTimeInSeconds = initialValues?.estimatedTime || 0;
+  const [minutesText, setMinutesText] = useState(
+    Math.floor(initialTimeInSeconds / 60).toString(),
+  );
+  const [secondsText, setSecondsText] = useState(
+    (initialTimeInSeconds % 60).toString(),
+  );
+
+  // Calcular suma de porcentajes
+  const calculatePercentageSum = () => {
+    const elastic =
+      elasticPercentageValue !== null && elasticPercentageValue !== undefined
+        ? Number(elasticPercentageValue)
+        : 0;
+    const lycra =
+      lycraPercentageValue !== null && lycraPercentageValue !== undefined
+        ? Number(lycraPercentageValue)
+        : 0;
+    const base =
+      basePercentageValue !== null && basePercentageValue !== undefined
+        ? Number(basePercentageValue)
+        : 0;
+    const sum = (isNaN(elastic) ? 0 : elastic) +
+      (isNaN(lycra) ? 0 : lycra) +
+      (isNaN(base) ? 0 : base);
+    return isNaN(sum) ? 0 : sum;
+  };
+
+  const percentageSum = calculatePercentageSum();
+  const isPercentageSumValid = Math.abs(percentageSum - 100) <= 0.1;
 
   // Sincronizar estados locales
   useEffect(() => {
@@ -267,6 +301,17 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
       setBasePercentageText('');
     }
   }, [basePercentageValue]);
+
+  // Sincronizar tiempo estimado cuando cambia el valor del formulario
+  useEffect(() => {
+    if (estimatedTimeValue !== undefined && estimatedTimeValue !== null) {
+      const totalSeconds = estimatedTimeValue;
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      setMinutesText(mins.toString());
+      setSecondsText(secs.toString());
+    }
+  }, [estimatedTimeValue]);
 
   const createDecimalHandleChange =
     (
@@ -436,12 +481,7 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
           />
 
           <View style={styles.sectionTitle}>
-            <Input
-              label="Densidades (10-50)"
-              value=""
-              editable={false}
-              containerStyle={styles.sectionTitleInput}
-            />
+            <Text style={styles.sectionTitleText}>Densidades (10-50)</Text>
           </View>
 
           <Controller
@@ -558,24 +598,78 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
             )}
           />
 
-          <Controller
-            control={control}
-            name="estimatedTime"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input
-                label="Tiempo Estimado (segundos) *"
-                value={value?.toString() || ''}
-                onBlur={onBlur}
-                onChangeText={(text) => {
-                  const num = parseInt(text, 10);
-                  onChange(isNaN(num) ? 0 : num);
-                }}
-                error={errors.estimatedTime?.message}
-                placeholder="Ej: 140"
-                keyboardType="number-pad"
+          <View style={styles.timeContainer}>
+            <Text style={styles.timeLabel}>Tiempo Estimado de Producción *</Text>
+            <View style={styles.timeInputsRow}>
+              <Controller
+                control={control}
+                name="estimatedTime"
+                render={({ field: { onChange, onBlur } }) => (
+                  <>
+                    <View style={styles.timeInputWrapper}>
+                      <Input
+                        label="Minutos"
+                        value={minutesText}
+                        onBlur={() => {
+                          const mins = parseInt(minutesText, 10) || 0;
+                          const secs = parseInt(secondsText, 10) || 0;
+                          const totalSeconds = mins * 60 + secs;
+                          onChange(totalSeconds);
+                          onBlur();
+                        }}
+                        onChangeText={(text) => {
+                          const cleaned = text.replace(/[^0-9]/g, '');
+                          setMinutesText(cleaned);
+                          const mins = parseInt(cleaned, 10) || 0;
+                          const secs = parseInt(secondsText, 10) || 0;
+                          const totalSeconds = mins * 60 + secs;
+                          onChange(totalSeconds);
+                        }}
+                        error={errors.estimatedTime?.message}
+                        placeholder="0"
+                        keyboardType="number-pad"
+                        containerStyle={styles.timeInput}
+                      />
+                    </View>
+                    <View style={styles.timeSeparator}>
+                      <Text style={styles.timeSeparatorText}>:</Text>
+                    </View>
+                    <View style={styles.timeInputWrapper}>
+                      <Input
+                        label="Segundos"
+                        value={secondsText}
+                        onBlur={() => {
+                          const mins = parseInt(minutesText, 10) || 0;
+                          const secs = parseInt(secondsText, 10) || 0;
+                          const totalSeconds = mins * 60 + secs;
+                          onChange(totalSeconds);
+                          onBlur();
+                        }}
+                        onChangeText={(text) => {
+                          const cleaned = text.replace(/[^0-9]/g, '');
+                          // Limitar segundos a 0-59
+                          const secs = Math.min(parseInt(cleaned, 10) || 0, 59);
+                          setSecondsText(secs.toString());
+                          const mins = parseInt(minutesText, 10) || 0;
+                          const totalSeconds = mins * 60 + secs;
+                          onChange(totalSeconds);
+                        }}
+                        error={errors.estimatedTime?.message}
+                        placeholder="0"
+                        keyboardType="number-pad"
+                        containerStyle={styles.timeInput}
+                      />
+                    </View>
+                  </>
+                )}
               />
+            </View>
+            {errors.estimatedTime?.message && (
+              <Text style={styles.timeError}>
+                {errors.estimatedTime.message}
+              </Text>
             )}
-          />
+          </View>
 
           <Controller
             control={control}
@@ -603,12 +697,24 @@ export const ProductSpecForm: React.FC<ProductSpecFormProps> = ({
           />
 
           <View style={styles.sectionTitle}>
-            <Input
-              label="Porcentajes de Hilos (opcional, deben sumar 100)"
-              value=""
-              editable={false}
-              containerStyle={styles.sectionTitleInput}
-            />
+            <View style={styles.percentageSumContainer}>
+              <Text style={styles.percentageSumLabel}>
+                Suma de Porcentajes de Hilos:
+              </Text>
+              <Text
+                style={flattenStyle([
+                  styles.percentageSumValue,
+                  !isPercentageSumValid && styles.percentageSumError,
+                ])}
+              >
+                {percentageSum.toFixed(2)}%
+              </Text>
+              {!isPercentageSumValid && (
+                <Text style={styles.percentageSumHint}>
+                  (Debe sumar 100%)
+                </Text>
+              )}
+            </View>
           </View>
 
           <Controller
@@ -740,6 +846,12 @@ const styles = StyleSheet.create({
     marginTop: spacingValues.md,
     marginBottom: spacingValues.sm,
   },
+  sectionTitleText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    paddingHorizontal: spacingValues.xs,
+  },
   sectionTitleInput: {
     opacity: 0.7,
   },
@@ -749,5 +861,69 @@ const styles = StyleSheet.create({
   submitButton: {
     marginTop: spacingValues.lg,
     marginBottom: spacingValues.xl,
+  },
+  timeContainer: {
+    marginBottom: spacingValues.md,
+  },
+  timeLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: spacingValues.sm,
+    paddingHorizontal: spacingValues.xs,
+  },
+  timeInputsRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacingValues.sm,
+  },
+  timeInputWrapper: {
+    flex: 1,
+  },
+  timeInput: {
+    flex: 1,
+  },
+  timeSeparator: {
+    paddingBottom: spacingValues.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 20,
+  },
+  timeSeparatorText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  timeError: {
+    color: '#F56565',
+    fontSize: 12,
+    marginTop: spacingValues.xs,
+    paddingHorizontal: spacingValues.xs,
+  },
+  percentageSumContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    paddingHorizontal: spacingValues.xs,
+  },
+  percentageSumLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginRight: spacingValues.sm,
+  },
+  percentageSumValue: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#48BB78',
+  },
+  percentageSumError: {
+    color: '#F56565',
+  },
+  percentageSumHint: {
+    fontSize: 12,
+    color: '#F56565',
+    marginLeft: spacingValues.sm,
+    fontStyle: 'italic',
   },
 });

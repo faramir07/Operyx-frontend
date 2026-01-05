@@ -26,8 +26,8 @@ export const ProductSpecCreateScreen: React.FC = () => {
           {
             text: 'OK',
             onPress: () => {
-              // Navegar a la lista para que se actualice automáticamente
-              navigation.navigate('ProductSpecList');
+              // Volver atrás para que la lista se actualice automáticamente
+              navigation.goBack();
             },
           },
         ]);

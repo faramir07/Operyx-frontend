@@ -39,24 +39,22 @@ export const ProductSpecEditScreen: React.FC = () => {
     try {
       const result = await updateProductSpec(id, data);
       if (result.type === 'productSpecs/updateProductSpec/fulfilled') {
-        Alert.alert(
-          'Éxito',
-          'Los datos de la ficha técnica han sido actualizados correctamente.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                navigation.goBack();
-              },
-            },
-          ],
-        );
+        // Navegar a la pantalla de detalles de la ficha técnica
+        navigation.navigate('ProductSpecDetail', { id });
+        // Mostrar mensaje de éxito después de un pequeño delay para que la navegación se complete
+        setTimeout(() => {
+          Alert.alert('Éxito', 'Ficha técnica actualizada exitosamente');
+        }, 300);
+      } else if (result.type === 'productSpecs/updateProductSpec/rejected') {
+        // Manejar error del thunk
+        const errorMessage =
+          (result.payload as string) || 'No se pudo actualizar la ficha técnica';
+        Alert.alert('Error', errorMessage);
       }
     } catch (error: any) {
       Alert.alert(
         'Error',
-        error.message ||
-          'No se pudo actualizar la ficha técnica. Por favor, intente nuevamente.',
+        error.message || 'No se pudo actualizar la ficha técnica',
       );
     }
   };

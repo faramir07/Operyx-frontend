@@ -142,6 +142,21 @@ export const ProductSpecDetailScreen: React.FC = () => {
   // Convertir valores numéricos que pueden venir como string desde la API
   const weight = Number(productSpec.weight) || 0;
   const estimatedTime = Number(productSpec.estimatedTime) || 0;
+  const elasticThreadPercentage =
+    productSpec.elasticThreadPercentage !== undefined &&
+    productSpec.elasticThreadPercentage !== null
+      ? Number(productSpec.elasticThreadPercentage)
+      : null;
+  const lycraThreadPercentage =
+    productSpec.lycraThreadPercentage !== undefined &&
+    productSpec.lycraThreadPercentage !== null
+      ? Number(productSpec.lycraThreadPercentage)
+      : null;
+  const baseThreadPercentage =
+    productSpec.baseThreadPercentage !== undefined &&
+    productSpec.baseThreadPercentage !== null
+      ? Number(productSpec.baseThreadPercentage)
+      : null;
 
   return (
     <Container safeArea style={styles.container}>
@@ -189,37 +204,31 @@ export const ProductSpecDetailScreen: React.FC = () => {
             </View>
           )}
 
-          {(productSpec.elasticThreadPercentage !== undefined &&
-            productSpec.elasticThreadPercentage !== null) ||
-          (productSpec.lycraThreadPercentage !== undefined &&
-            productSpec.lycraThreadPercentage !== null) ||
-          (productSpec.baseThreadPercentage !== undefined &&
-            productSpec.baseThreadPercentage !== null) ? (
+          {elasticThreadPercentage !== null ||
+          lycraThreadPercentage !== null ||
+          baseThreadPercentage !== null ? (
             <View style={styles.section}>
               <Text variant="h3" style={styles.sectionTitle}>
                 Porcentajes de Hilos
               </Text>
-              {productSpec.elasticThreadPercentage !== undefined &&
-                productSpec.elasticThreadPercentage !== null && (
-                  <DetailRow
-                    label="Porcentaje Hilo Elástico"
-                    value={`${productSpec.elasticThreadPercentage.toFixed(2)}%`}
-                  />
-                )}
-              {productSpec.lycraThreadPercentage !== undefined &&
-                productSpec.lycraThreadPercentage !== null && (
-                  <DetailRow
-                    label="Porcentaje Hilo Lycra"
-                    value={`${productSpec.lycraThreadPercentage.toFixed(2)}%`}
-                  />
-                )}
-              {productSpec.baseThreadPercentage !== undefined &&
-                productSpec.baseThreadPercentage !== null && (
-                  <DetailRow
-                    label="Porcentaje Hilo Base"
-                    value={`${productSpec.baseThreadPercentage.toFixed(2)}%`}
-                  />
-                )}
+              {elasticThreadPercentage !== null && (
+                <DetailRow
+                  label="Porcentaje Hilo Elástico"
+                  value={`${elasticThreadPercentage.toFixed(2)}%`}
+                />
+              )}
+              {lycraThreadPercentage !== null && (
+                <DetailRow
+                  label="Porcentaje Hilo Lycra"
+                  value={`${lycraThreadPercentage.toFixed(2)}%`}
+                />
+              )}
+              {baseThreadPercentage !== null && (
+                <DetailRow
+                  label="Porcentaje Hilo Base"
+                  value={`${baseThreadPercentage.toFixed(2)}%`}
+                />
+              )}
             </View>
           ) : null}
 

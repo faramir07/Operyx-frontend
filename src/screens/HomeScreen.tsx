@@ -65,7 +65,11 @@ export const HomeScreen: React.FC = () => {
         navigation.navigate('ThreadList');
         break;
       case 'product-specs':
-        navigation.navigate('ProductSpecList');
+        try {
+          navigation.navigate('ProductSpecList');
+        } catch (error) {
+          console.error('Error navigating to ProductSpecList:', error);
+        }
         break;
       case 'production-orders':
         // TODO: Navegar a Órdenes de Producción cuando esté implementado
